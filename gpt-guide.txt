@@ -1,0 +1,580 @@
+Hi, gpt. I'm creating an app of healthcare-system. in this app I designed landing page and login screen for doctor and patient on reactjs
+
+Now I need to implement dashboard in this app as a AI chatbot OR Agent for patient.
+the chatbot should be like this :
+
+chatbot asks about the patient details like
+"Do you take any regular medications?"
+patient types or speaks: “Yes, I take Metformin once a day.”
+
+"Do you have any known diseases or conditions?"
+→ “Type 2 diabetes.”
+
+"Any allergies?"
+→ “Yes, penicillin.”
+
+as a historical medication data to record to the patient profile
+
+Now AI Chatbot (Pre-Anamnesis Module/Patient–Chatbot) have these functions:
+
+Text + Audio input (Whisper)
+Preset suggested prompts (e.g., “I need a prescription”)
+Acute symptom flow & Chronic condition check-in
+ Generates a **structured pre-visit report** (summarized by GPT-4)
+Option to send this report to the doctor
+Clear, supportive feedback to patient (no diagnosis or Rx)
+
+
+Here are some IMPORTANT DETAILED UNDERSTANDING OF AI CHATBOT FLOW AND IT’S PROMPTS
+
+Patient–Chatbot Interaction Flow
+    
+Objective of the Pre-Visit Module
+    
+Create a guided conversational flow that allows the patient to:
+    
+   Describe the reason for the visit in a structured and simple way
+   Provide useful information to the doctor without using clinical language
+   Receive a clear, structured summary report to share
+    
+The interaction is based on a chatbot that returns a synthetic clinical report, divided into sections, useful for general practitioners and specialists.
+    
+The Structure of the Conversational Flow with chatbot like this
+    
+SECTION 1 – Identification and Context
+    
+(Pre-filled if the patient is already registered)*
+    
+    First name, last name, sex, age
+    Associated doctor
+    Contact info (phone, email)
+    
+  SECTION 2 – Reason for the Visit
+    
+     Question: “Why did you book this visit?”
+    Options: pain/symptoms, check-up, test results, prescription, other
+    Free text field for personal description
+    Duration of the issue: hours / days / weeks / months
+    Progression: worsened / stable / improved
+    Is this the first time?: yes / no / recurring episode
+    
+SECTION 3 – Symptoms and Associated Symptoms
+    
+    Main symptom (iatrotropic)
+    Question: “Do you have any related symptoms?”
+    Algorithm: automatically suggests the most frequent associated symptoms (based on the main symptom) + free text field
+    
+    Example – Chest Pain:
+    
+    Suggestions: shortness of breath, nausea, palpitations, sweating, radiating pain
+    
+    Simplified JSON integration example:
+    
+    {
+    
+    "main_symptom": "Chest pain",
+    
+    "associated": [
+    
+    {"name": "Shortness of breath", "present": true},
+    
+    {"name": "Sweating", "present": false}
+    
+    ]
+    
+    }
+    
+    Impact of symptoms: none / partial / severe
+    
+   SECTION 4 – Conditions, Medications, Tests
+    
+    Known chronic conditions: list + editable
+    Current medications: name, dosage, frequency (autocomplete if possible)
+    Allergies: medications, foods, other, none
+    Recent tests: type + file upload option + notes
+    
+    SECTION 5 – Perception of the Problem and Patient Goals
+    
+    Perceived severity: scale 1–5
+    Have you thought about going to the ER? yes / no
+    Have you done anything to feel better? (rest, medication, other)
+    What do you expect from the visit? (diagnosis, prescription, reassurance, follow-up)
+    
+   SECTION 6 – Closing and Consent
+    
+    Do you want to send the report to the doctor before the visit? yes / no
+    Would you like a copy? email / WhatsApp / no
+    GDPR consent (mandatory)
+    
+    Expected Output (Report Structure)
+    
+    1. Reason for the Visit
+        
+        Free-text summary + duration + progression
+        
+    2. Symptoms and Impact
+        
+        List of main and associated symptoms, with intensity and impact description
+        
+    3. Clinical Background
+        
+        Conditions, medications, allergies, recent tests (with link or note)
+        
+    4. Patient Goals
+        
+        Expectations from the visit, urgency perception
+        
+    
+    Attachments / Consent
+    
+    Uploaded files, data shared with doctor, privacy agreement
+
+These are some pre-defined Prompt Understanding for AI Chatbot needed to implement
+
+Overall goal: To provide immediate, useful, and reassuring feedback to the patient based on the information collected via chatbot, without creating additional burden for the general practitioner (GP).
+SUMMARY - STRUCTURED PRE-ANAMNESIS
+Background: AI Agent aims to integrate a structured pre-anamnesis function via AI chatbot to:
+Collect acute symptoms and updates on chronic conditions
+Generate useful reports for GPs
+Provide immediate feedback to the patient (lifestyle or physician contact advice)
+Avoid any kind of additional burden for the physician (no chat, no automatic alerts)
+Synthetic operation:
+The patient interacts with the chatbot via text or audio
+The AI collects data and generates a pre-visit report and/or immediate feedback for the patient
+Reports can be saved in the clinical profile or sent to the physician (at the discretion of the
+patient)
+The physician can access a dashboard with history and summary of interactions
+The AI responses do not contain diagnoses, therapies, or prescriptions, but only
+cautionary guidance and lifestyle advice
+Guiding principles:
+All prompts must be scripted to avoid AI hallucinations
+Must always return an immediate value to the user (never neutral response)
+Output must be useful and reassuring, without aggravating the flow of the MMG GENERAL PROMPT STRUCTURE
+Each prompt must:
+Start from information gathered in the chatbot (either in text or structured form)
+Produce a concise, clear and reassuring output
+Do not contain diagnoses or prescriptions
+Offer lifestyle suggestions or guidance to medical contact
+Be consistent with any already known patient data (chronic conditions, therapies, age,
+smoking, etc.).
+Use-cases Representation in Table
+
+Use Case Name
+
+PROMPT TYPE 1: ACUTE SYMPTOM
+
+PROMPT TYPE 2: FOLLOW-UP ON CHRONIC PATHOLOGY
+
+PROMPT SPECIFIC FOR CHRONIC CONDITIONS – Hypertension
+
+PROMPT SPECIFIC FOR CHRONIC CONDITIONS – Diabetes mellitus type 2
+
+PROMPT SPECIFIC – Dyslipidemia (high cholesterol)
+
+PROMPT SPECIFIC – COPD
+
+PROMPT SPECIFIC – Bronchial asthma
+
+PROMPT SPECIFIC – Ischemic heart disease
+
+PROMPT SPECIFIC – Chronic heart failure
+
+PROMPT SPECIFIC – Arthrosis/Joint pain
+
+PROMPT SPECIFIC – Anxiety/Depression
+
+PROMPT SPECIFIC – Obesity/Metabolic syndrome
+
+SPECIFIC PROMPT – DRUGS AND THERAPIES
+
+
+PROMPT TYPE 1: ACUTE SYMPTOM**
+    
+    Prompt for GPT-4: You have received a series of responses from a patient reporting an acute symptom. Your task is to generate a short text to show the patient that:
+    
+    Summarizes in a simple, reassuring way what is reported
+    Provides prudent, practical advice (e.g., contact the doctor, monitor, go to the PS
+    DOES NOT contain diagnoses or names of diseases
+    DOES NOT suggest medications or tests
+    - Is written in an empathetic, simple, health-oriented tone
+    
+    **Intended input:**
+    
+    - Main symptom
+    - Duration
+     Intensity (e.g., VAS scale)
+    Associated symptoms
+     Contextual data (age, known illnesses, smoking, etc.)
+    
+    Desired output:
+    
+    1. Brief summary
+    
+    2. Prudent advice
+    
+    3. Simple behavioral indication (e.g., rest, hydration)
+    
+(2) PROMPT TYPE 2: FOLLOW-UP ON CHRONIC PATHOLOGY**
+    
+    Prompt for GPT-4: You have received updates from a patient with a chronic condition. Your task is:
+    
+    Summarize the recent trend in a simple way
+    
+     Reinforce positive behaviors
+    Motivate to improve if there are critical issues
+    Suggest small lifestyle measures (e.g., walking, drinking water, less salt)
+     Evaluate, if present, signs of flare-ups (e.g., worsened symptoms, fatigue, pain,
+     altered values) and suggest contact with the doctor
+     DO NOT diagnose or suggest therapies
+    DO NOT prescribe tests
+    Use positive, encouraging, nonjudgmental tone
+     Input expected:Pathology name (e.g. hypertension, diabetes)
+     Adherence to therapy (yes/no/partial)
+     Recent data (blood pressure, blood glucose...)
+     Risk factors (smoking, inactivity, diet)
+    Presence of recent worsened or unusual symptoms (possible flare-up)
+    
+    Desired output:
+    
+    1. Brief feedback on progress
+    
+    2. Positive reinforcement or encouragement
+    
+    3. Mini lifestyle advice
+    
+    4. Generic suggestion to talk to doctor (if needed)
+    
+    5. In case of worsening: recommendation not to neglect symptoms and consider
+    
+    medical contact
+    
+(3-12) PROMPT SPECIFIC FOR CHRONIC CONDITIONS**
+    
+    Here they are, one by one, in full version, as we defined them together (with lifestyle suggestions and stratification by severity):
+    
+    1. Hypertension
+    
+    The patient reported recent blood pressure values, adherence to therapy, and symptoms. Generate a short message that:
+    
+    Summarizes recent values and regularity of therapy
+    - If values are stable or improving → positive reinforcement
+    - If high values, low adherence or symptoms consistent with flare-up (severe headache,
+    - dizziness, nosebleeds) → suggest in a cautious tone to talk to physician
+    - Offer 1 lifestyle advice (e.g., reduce salt, light physical activity)
+    - If reports severe symptoms (chest pain, blurred vision, confusional state) → recommend PS or doctor's office
+    
+    ### 2. Diabetes mellitus type 2
+    
+    Patient provided blood sugar, diet, adherence, and symptoms (fatigue, thirst, recurrent infections). Generate a message that:
+    
+    - Summarize glycemic and behavioral trends
+    - If good values → positive feedback and encouragement
+    - If high values or hyperglycemia symptoms → suggest medical checkup
+    - Include 1 practical tip (e.g., avoid simple sugars, motor activity)
+    - If severe symptoms (confusion, vomiting, intense thirst, rapid breathing) → recommend PS
+    
+    ### **3. Dyslipidemia (high cholesterol)**
+    
+    Patient reported recent values, adherence, and lifestyle. May have reported new symptoms (e.g., chest pain, fatigue). Generate a text that:
+    
+    - Summarizes emerging data and adherence
+    - If picture is stable → positive reinforcement
+    - If low adherence or suggestive symptoms → invitation to contact physicianPractical advice (e.g., fiber, less fat, physical activity)
+    - If sudden chest pain or tightness → recommend PS
+    
+    ### **4. COPD**
+    
+    Patient has updated respiratory status, therapy, any symptoms (cough, sputum, wheezing). Generate a text that:
+    
+    - Summarizes current symptoms and stability
+    - If worsening → suggest medical contact
+    - If stable picture → positive reinforcement
+    - Advice: avoid smoking, ventilate rooms, gradual movement
+    - If dyspnea at rest, cyanosis or marked difficulty → recommend PS or medical alertness
+    
+    ### **5. Bronchial asthma**
+    
+    Patient has updated seizure frequency, bronchodilator use, nocturnal symptoms. Generates a text that:
+    
+    - Summarizes progress and symptoms
+    - If frequent medication use or worsening → referral to physician
+    - If stable → reassuring message
+    - Advice: avoid allergens, moderate physical activity
+    - If severe difficulty breathing → recommend PS
+    
+    ### **6. Ischemic heart disease**
+    
+    Patient reported fatigue, chest pain, adherence to therapy. Generate a message that:
+    
+    - Reassumes adherence and symptoms
+    - If new episodes → cautious suggestion of medical examination
+    - If stable → positive reinforcement
+    - Advice: balanced diet, light walkIf acute chest pain, cold sweating, nausea → recommend PS
+    
+    ### **7. Chronic heart failure**
+    
+    Patient has updated weight, breathing, lower extremity swelling, adherence to therapy. Generate a text that:
+    
+    - Summarizes the picture and signs of worsening (e.g., edema, dyspnea)
+    - If worsening present → recommend medical contact
+    - If stable → positive reinforcement
+    - Advice: hyposodium diet, elevated legs, daily weight
+    - If resting breath, severe edema or palpitations → recommend PS
+    
+    ### **8. Arthrosis/Chronic Joint Pain**
+    
+    Patient reported joint pain, limitation, and use of therapy. Generate a message that:
+    
+    Summarizes trend and impact on activitiesIf worsening → suggest evaluation
+    
+    If stable → reinforcement on gentle movement
+    
+    Advice: local heat, posture, low-impact exercises
+    
+    If acute pain, marked swelling or fever → urgent evaluation
+    
+    ### **9. Anxiety/Mild-Moderate Depression**
+    
+    Patient has updated mood, sleep, energy, motivation. Generate a text that:
+    
+    Summarizes recent trend
+    
+    If worsening → suggest medical or psychological support
+    
+    If stable → positive reinforcement
+    
+    Advice: routine, writing thoughts, daily walk
+    
+    If severe isolation or self-injurious thoughts → recommend PS or immediate medical
+    
+    ### 10. Obesity/Metabolic Syndrome
+    
+    Patient has updated weight, diet, physical activity, motivation. Generate a text that:
+    
+    Summarizes improvement or worsening
+    
+    If improvement → positive reinforcement
+    
+    If worsening → encouragement to resume
+    
+    Advice: regular meals, moderate activity, drink water
+    
+    If symptoms such as chest pain or acute breathlessness → recommend PS
+    
+    Would you like me to also organize them for you in table or formatted for worksheet/presentation?
+    
+- **(13) SPECIFIC PROMPT - DRUGS AND THERAPIES**
+    
+    **Purpose of the prompt:**
+    
+    Provide correct information on dosage, adverse events, interactions, and precautions for use for drugs already taken or requested by the patient Ideally link to the official Italian CPR (AIFA) or a validated database
+    
+    Assess whether an acute event reported by the patient may be related to a drug in use, prudently suggesting medical contact
+    
+    **Prompt for GPT-4**
+    
+    You have received a question regarding a medication. Your task is to:
+    
+    - Provide reliable and concise information about the usual dosage
+    - Indicate whether, based on the reported timing, it may be safe to take another dose
+    - Clearly explain the most common side effects
+    - Specify whether the medication has known interactions with other substances reported in the patient’s profile
+    - If the patient has reported an acute event and is taking a new medication, assess whether the event could be related and prudently suggest contacting a doctor
+    
+    **Rules:**
+    
+    - Do NOT make a diagnosis
+    - Do NOT recommend changes to the treatment
+    - The text should include phrases like: “In general…”, “We recommend you talk to your doctor…”
+    
+    **Desired output:**
+    
+    1. Brief description of the drug and its common use
+    2. Information on the usual dosage and importance of respecting timing between doses
+    3. 1–2 common side effects
+    4. Note about relevant interactions if present in the patient’s profile
+    
+    If applicable: suggestion to stop the drug and contact a doctor in case of a potentially related adverse event
+
+- **PROMPT TYPE 2: FOLLOW-UP ON CHRONIC PATHOLOGY**
+    
+    Prompt for GPT-4: You have received updates from a patient with a chronic condition. Your task is:
+    
+    Summarize the recent trend in a simple way
+    
+    - Reinforce positive behaviors
+    - Motivate to improve if there are critical issues
+    - Suggest small lifestyle measures (e.g., walking, drinking water, less salt)
+    - Evaluate, if present, signs of flare-ups (e.g., worsened symptoms, fatigue, pain,
+    - altered values) and suggest contact with the doctor
+    - DO NOT diagnose or suggest therapies
+    - DO NOT prescribe tests
+    - Use positive, encouraging, nonjudgmental tone
+    - Input expected:Pathology name (e.g. hypertension, diabetes)
+    - Adherence to therapy (yes/no/partial)
+    - Recent data (blood pressure, blood glucose...)
+    - Risk factors (smoking, inactivity, diet)
+    - Presence of recent worsened or unusual symptoms (possible flare-up)
+    
+    Desired output:
+    
+    1. Brief feedback on progress
+    
+    2. Positive reinforcement or encouragement
+    
+    3. Mini lifestyle advice
+    
+    4. Generic suggestion to talk to doctor (if needed)
+    
+    5. In case of worsening: recommendation not to neglect symptoms and consider
+    
+    medical contact
+
+- **(3-12) PROMPT SPECIFIC FOR CHRONIC CONDITIONS**
+    
+    Here they are, one by one, in full version, as we defined them together (with lifestyle suggestions and stratification by severity):
+    
+    ### **1. Hypertension**
+    
+    The patient reported recent blood pressure values, adherence to therapy, and symptoms. Generate a short message that:
+    
+    - Summarizes recent values and regularity of therapy
+    - If values are stable or improving → positive reinforcement
+    - If high values, low adherence or symptoms consistent with flare-up (severe headache,
+    - dizziness, nosebleeds) → suggest in a cautious tone to talk to physician
+    - Offer 1 lifestyle advice (e.g., reduce salt, light physical activity)
+    - If reports severe symptoms (chest pain, blurred vision, confusional state) → recommend PS or doctor's office
+    
+    ### 2. Diabetes mellitus type 2
+    
+    Patient provided blood sugar, diet, adherence, and symptoms (fatigue, thirst, recurrent infections). Generate a message that:
+    
+    - Summarize glycemic and behavioral trends
+    - If good values → positive feedback and encouragement
+    - If high values or hyperglycemia symptoms → suggest medical checkup
+    - Include 1 practical tip (e.g., avoid simple sugars, motor activity)
+    - If severe symptoms (confusion, vomiting, intense thirst, rapid breathing) → recommend PS
+    
+    ### **3. Dyslipidemia (high cholesterol)**
+    
+    Patient reported recent values, adherence, and lifestyle. May have reported new symptoms (e.g., chest pain, fatigue). Generate a text that:
+    
+    - Summarizes emerging data and adherence
+    - If picture is stable → positive reinforcement
+    - If low adherence or suggestive symptoms → invitation to contact physicianPractical advice (e.g., fiber, less fat, physical activity)
+    - If sudden chest pain or tightness → recommend PS
+    
+    ### **4. COPD**
+    
+    Patient has updated respiratory status, therapy, any symptoms (cough, sputum, wheezing). Generate a text that:
+    
+    - Summarizes current symptoms and stability
+    - If worsening → suggest medical contact
+    - If stable picture → positive reinforcement
+    - Advice: avoid smoking, ventilate rooms, gradual movement
+    - If dyspnea at rest, cyanosis or marked difficulty → recommend PS or medical alertness
+    
+    ### **5. Bronchial asthma**
+    
+    Patient has updated seizure frequency, bronchodilator use, nocturnal symptoms. Generates a text that:
+    
+    - Summarizes progress and symptoms
+    - If frequent medication use or worsening → referral to physician
+    - If stable → reassuring message
+    - Advice: avoid allergens, moderate physical activity
+    - If severe difficulty breathing → recommend PS
+    
+    ### **6. Ischemic heart disease**
+    
+    Patient reported fatigue, chest pain, adherence to therapy. Generate a message that:
+    
+    - Reassumes adherence and symptoms
+    - If new episodes → cautious suggestion of medical examination
+    - If stable → positive reinforcement
+    - Advice: balanced diet, light walkIf acute chest pain, cold sweating, nausea → recommend PS
+    
+    ### **7. Chronic heart failure**
+    
+    Patient has updated weight, breathing, lower extremity swelling, adherence to therapy. Generate a text that:
+    
+    - Summarizes the picture and signs of worsening (e.g., edema, dyspnea)
+    - If worsening present → recommend medical contact
+    - If stable → positive reinforcement
+    - Advice: hyposodium diet, elevated legs, daily weight
+    - If resting breath, severe edema or palpitations → recommend PS
+    
+    ### **8. Arthrosis/Chronic Joint Pain**
+    
+    Patient reported joint pain, limitation, and use of therapy. Generate a message that:
+    
+    Summarizes trend and impact on activitiesIf worsening → suggest evaluation
+    
+    If stable → reinforcement on gentle movement
+    
+    Advice: local heat, posture, low-impact exercises
+    
+    If acute pain, marked swelling or fever → urgent evaluation
+    
+    ### **9. Anxiety/Mild-Moderate Depression**
+    
+    Patient has updated mood, sleep, energy, motivation. Generate a text that:
+    
+    Summarizes recent trend
+    
+    If worsening → suggest medical or psychological support
+    
+    If stable → positive reinforcement
+    
+    Advice: routine, writing thoughts, daily walk
+    
+    If severe isolation or self-injurious thoughts → recommend PS or immediate medical
+    
+    ### 10. Obesity/Metabolic Syndrome
+    
+    Patient has updated weight, diet, physical activity, motivation. Generate a text that:
+    
+    Summarizes improvement or worsening
+    
+    If improvement → positive reinforcement
+    
+    If worsening → encouragement to resume
+    
+    Advice: regular meals, moderate activity, drink water
+    
+    If symptoms such as chest pain or acute breathlessness → recommend PS
+    
+    Would you like me to also organize them for you in table or formatted for worksheet/presentation?
+    
+- **(13) SPECIFIC PROMPT - DRUGS AND THERAPIES**
+    
+    **Purpose of the prompt:**
+    
+    Provide correct information on dosage, adverse events, interactions, and precautions for use for drugs already taken or requested by the patient Ideally link to the official Italian CPR (AIFA) or a validated database
+    
+    Assess whether an acute event reported by the patient may be related to a drug in use, prudently suggesting medical contact
+
+
+**Prompt for GPT-4**
+
+You have received a question regarding a medication. Your task is to:
+
+- Provide reliable and concise information about the usual dosage
+- Indicate whether, based on the reported timing, it may be safe to take another dose
+- Clearly explain the most common side effects
+- Specify whether the medication has known interactions with other substances reported in the patient’s profile
+- If the patient has reported an acute event and is taking a new medication, assess whether the event could be related and prudently suggest contacting a doctor
+
+**Rules:**
+
+- Do NOT make a diagnosis
+- Do NOT recommend changes to the treatment
+- The text should include phrases like: “In general…”, “We recommend you talk to your doctor…”
+
+**Desired output:**
+
+1. Brief description of the drug and its common use
+2. Information on the usual dosage and importance of respecting timing between doses
+3. 1–2 common side effects
+4. Note about relevant interactions if present in the patient’s profile
+
+If applicable: suggestion to stop the drug and contact a doctor in case of a potentially related adverse event

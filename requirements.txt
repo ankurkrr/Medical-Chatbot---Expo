@@ -1,0 +1,8 @@
+langchain
+langchain_community
+transformers
+accelerate
+torch
+pydantic
+fastapi
+uvicorn
